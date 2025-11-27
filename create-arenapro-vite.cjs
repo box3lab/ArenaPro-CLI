@@ -93,6 +93,29 @@ function adjustPackageJson(targetDir, projectName) {
   }
 }
 
+function writeGitignore(targetDir) {
+  const gitignorePath = path.join(targetDir, '.gitignore');
+  const content = [
+    'node_modules/',
+    '**/.log/',
+    '**/dist/',
+    '.env',
+    '.env.*',
+    '!.env.example',
+    '**/GameAPI.d.ts',
+    '**/ClientAPI.d.ts',
+    '**/GameAssets.d.ts',
+    'client/UiIndex/screens',
+    'client/UiIndex/*.ts',
+    '.DS_Store',
+    '*.tmp',
+    '*.swp',
+    '',
+  ].join('\n');
+
+  fs.writeFileSync(gitignorePath, content, 'utf8');
+}
+
 function main() {
   const args = process.argv.slice(2);
   const projectName = args[0] || 'arenapro-vite-app';
@@ -115,6 +138,7 @@ function main() {
 
   copyDirRecursive(templateRoot, targetDir);
   adjustPackageJson(targetDir, projectName);
+  writeGitignore(targetDir);
 
   console.log('✅ 项目创建完成！');
   console.log(`\n接下来你可以执行：\n`);

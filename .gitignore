@@ -1,14 +1,1 @@
 node_modules/
-**/.log/
-**/dist/
-.env
-.env.*
-!.env.example
-**/GameAPI.d.ts
-**/ClientAPI.d.ts
-**/GameAssets.d.ts
-client/UiIndex/screens
-client/UiIndex/*.ts
-.DS_Store
-*.tmp
-*.swp

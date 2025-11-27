@@ -1,6 +1,6 @@
 {
   "name": "create-arena-vite-project",
-  "version": "0.0.3",
+  "version": "0.0.5",
   "type": "module",
   "bin": {
     "create-arena-vite-project": "./create-arenapro-vite.cjs"
@@ -22,6 +22,7 @@
     "prepare": "husky"
   },
   "devDependencies": {
+    "@types/node": "^24.10.1",
     "eslint": "^9.39.1",
     "husky": "^9.1.7",
     "i18next": "^25.6.3",
