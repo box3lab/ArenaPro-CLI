@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 // 模板复制时需要忽略的文件/目录（包内部用，不会复制到目标项目）
+// 其余的目录与文件一律按层级递归复制
 const INTERNAL_IGNORE = new Set([
   'node_modules',
   '.git',
@@ -12,29 +13,13 @@ const INTERNAL_IGNORE = new Set([
   '.DS_Store',
   'dist',
   'coverage',
-  'create-arenapro-vite.cjs',
   'npm-debug.log',
-  // 仓库内部工具与源码
-  'src',
+  'create-arenapro-vite.cjs',
   '.husky',
-  '.vscode',
-  'npx',
-  'README.md',
 ]);
 
-// 需要从模板中复制的根目录
-const TEMPLATE_DIRS = ['client', 'server', 'shares', 'i18n'];
-
-// 需要从模板中复制的根文件
-const TEMPLATE_FILES = [
-  'package.json',
-  'tsconfig.base.json',
-  'vite.config.ts',
-  'env.d.ts',
-  'dao3.config.json',
-  '.env.example',
-  '.gitignore',
-];
+// 当前一次执行时的目标目录，用于避免把历史生成结果再次当作模板复制
+let CURRENT_TARGET_DIR = '';
 
 function resolveTemplateRoot() {
   // 当前包根目录即模板根目录
@@ -52,6 +37,11 @@ function copyDirRecursive(srcDir, destDir) {
     return;
   }
 
+  // 避免把已经生成过的目标目录当成模板再次复制，造成无限嵌套
+  if (CURRENT_TARGET_DIR && srcDir.startsWith(CURRENT_TARGET_DIR)) {
+    return;
+  }
+
   ensureDir(destDir);
 
   const entries = fs.readdirSync(srcDir, { withFileTypes: true });
@@ -64,32 +54,17 @@ function copyDirRecursive(srcDir, destDir) {
       continue;
     }
 
+    // 同样避免进入目标目录下的任何内容
+    if (CURRENT_TARGET_DIR && srcPath.startsWith(CURRENT_TARGET_DIR)) {
+      continue;
+    }
+
     if (entry.isDirectory()) {
       copyDirRecursive(srcPath, destPath);
     } else if (entry.isFile()) {
       fs.copyFileSync(srcPath, destPath);
     }
   }
-}
-
-function copyTemplate(templateRoot, targetDir) {
-  // 复制目录
-  TEMPLATE_DIRS.forEach((dirName) => {
-    const srcDir = path.join(templateRoot, dirName);
-    const destDir = path.join(targetDir, dirName);
-    copyDirRecursive(srcDir, destDir);
-  });
-
-  // 复制根文件
-  TEMPLATE_FILES.forEach((fileName) => {
-    const srcFile = path.join(templateRoot, fileName);
-    const destFile = path.join(targetDir, fileName);
-
-    if (fs.existsSync(srcFile) && fs.statSync(srcFile).isFile()) {
-      ensureDir(path.dirname(destFile));
-      fs.copyFileSync(srcFile, destFile);
-    }
-  });
 }
 
 function adjustPackageJson(targetDir, projectName) {
@@ -132,12 +107,13 @@ function main() {
   }
 
   const templateRoot = resolveTemplateRoot();
+  CURRENT_TARGET_DIR = targetDir;
 
   console.log(`\n创建 ArenaPro Vite 项目：${projectName}`);
   console.log(`模板路径：${templateRoot}`);
   console.log(`目标路径：${targetDir}\n`);
 
-  copyTemplate(templateRoot, targetDir);
+  copyDirRecursive(templateRoot, targetDir);
   adjustPackageJson(targetDir, projectName);
 
   console.log('✅ 项目创建完成！');
