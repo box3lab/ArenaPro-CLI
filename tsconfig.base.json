@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "strict": true,
+    "removeComments": false,
+    "declaration": true,
+    "declarationDir": "dist",
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "bundler",
+    "rootDir": ".",
+    "outDir": "dist",
+    "typeRoots": ["./types"]
+  }
+}

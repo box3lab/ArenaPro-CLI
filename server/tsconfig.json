@@ -1,0 +1,21 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "lib": [],
+    "paths": {
+      "@src/*": ["./src/*"],
+      "@shares/*": ["../shares/*"],
+      "@server/*": ["./*"],
+      "@root/*": ["../*"]
+    }
+  },
+  "exclude": ["node_modules", "./**/dist"],
+  "include": [
+    "./types/**/*",
+    "./src/**/*",
+    "../i18n/**/*",
+    "../shares/**/*",
+    "../env.d.ts"
+  ]
+}

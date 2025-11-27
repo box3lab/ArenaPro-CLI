@@ -1,0 +1,15 @@
+{
+  "ArenaPro": {
+    "version": 2,
+    "bundles": {
+      "bundle": {
+        "client": { "entry": "App.ts" },
+        "server": { "entry": "App.ts" }
+      }
+    },
+    "map": {
+      "id": "",
+      "playHash": ""
+    }
+  }
+}
