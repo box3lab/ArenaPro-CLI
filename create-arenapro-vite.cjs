@@ -22,6 +22,11 @@ const INTERNAL_IGNORE = new Set([
 // 当前一次执行时的目标目录，用于避免把历史生成结果再次当作模板复制
 let CURRENT_TARGET_DIR = '';
 
+function resolveTemplateRoot() {
+  // 当前包根目录即模板根目录
+  return path.resolve(__dirname);
+}
+
 function ensureDir(dir) {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -152,6 +157,7 @@ function main() {
   console.log(`目标目录：${targetDir}`);
   console.log('------------------------------------------');
 
+  const templateRoot = resolveTemplateRoot();
   copyDirRecursive(templateRoot, targetDir);
   adjustPackageJson(targetDir, projectName);
   writeGitignore(targetDir);

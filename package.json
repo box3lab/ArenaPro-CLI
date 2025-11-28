@@ -1,6 +1,6 @@
 {
   "name": "create-arena-vite-project",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "bin": {
     "create-arena-vite-project": "./create-arenapro-vite.cjs"
@@ -29,6 +29,6 @@
     "typescript-eslint": "^8.48.0",
     "vite": "^5.0.0",
     "vite-plugin-checker": "^0.11.0",
-    "vite-plugin-arenapro-script": "^0.1.2"
+    "vite-plugin-arenapro-script": "^0.1.4"
   }
 }
