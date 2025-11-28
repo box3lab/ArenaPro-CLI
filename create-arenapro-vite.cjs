@@ -84,6 +84,21 @@ function adjustPackageJson(targetDir, projectName) {
       delete pkg.bin;
     }
 
+    // 为生成的项目补充 npm 包导出配置，暴露 dist 下的 client/server bundle
+    pkg.exports = {
+      '.': {
+        import: './dist/server/bundle.server.js',
+      },
+      './client': {
+        import: './dist/client/bundle.client.js',
+      },
+      './server': {
+        import: './dist/server/bundle.server.js',
+      },
+    };
+
+    pkg.files = ['dist/**/*'];
+
     fs.writeFileSync(
       targetPkgPath,
       `${JSON.stringify(pkg, null, 2)}\n`,
