@@ -22,11 +22,6 @@ const INTERNAL_IGNORE = new Set([
 // 当前一次执行时的目标目录，用于避免把历史生成结果再次当作模板复制
 let CURRENT_TARGET_DIR = '';
 
-function resolveTemplateRoot() {
-  // 当前包根目录即模板根目录
-  return path.resolve(__dirname);
-}
-
 function ensureDir(dir) {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -139,29 +134,33 @@ function main() {
   const targetDir = path.resolve(cwd, projectName);
 
   if (fs.existsSync(targetDir)) {
-    console.error(
-      `\n目录已存在：${projectName}\n请换一个名字，或先删除该目录。\n`
-    );
+    console.error('\n[创建失败] 目标目录已存在');
+    console.error(`- 目录名称：${projectName}`);
+    console.error(`- 目录路径：${targetDir}`);
+    console.error('\n请尝试：');
+    console.error('1. 更换一个项目名称重新执行命令；');
+    console.error('2. 或者先删除/备份该目录后再重新创建。\n');
     process.exit(1);
   }
 
-  const templateRoot = resolveTemplateRoot();
   CURRENT_TARGET_DIR = targetDir;
 
-  console.log(`\n创建 ArenaPro Vite 项目：${projectName}`);
-  console.log(`模板路径：${templateRoot}`);
-  console.log(`目标路径：${targetDir}\n`);
+  console.log('\n==========================================');
+  console.log('  ArenaPro Vite 项目创建向导');
+  console.log('==========================================');
+  console.log(`项目名称：${projectName}`);
+  console.log(`目标目录：${targetDir}`);
+  console.log('------------------------------------------');
 
   copyDirRecursive(templateRoot, targetDir);
   adjustPackageJson(targetDir, projectName);
   writeGitignore(targetDir);
 
-  console.log('✅ 项目创建完成！');
-  console.log(`\n接下来你可以执行：\n`);
-  console.log(`  cd ${projectName}`);
-  console.log('  npm install');
-  console.log('  npm run dev');
-  console.log();
+  console.log('\n项目文件已生成并完成基础配置。');
+  console.log('\n下一步操作建议：');
+  console.log(`  1. 进入项目目录：cd ${projectName}`);
+  console.log('  2. 安装依赖：npm install');
+  console.log('  3. 启动开发服务器：npm run dev');
 }
 
 main();

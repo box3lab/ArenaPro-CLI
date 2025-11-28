@@ -24,21 +24,20 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
-      env.VITE_MODE !== 'debug' &&
-        checker({
-          typescript: {
-            tsconfigPath:
-              buildTarget === 'client'
-                ? 'client/tsconfig.json'
-                : 'server/tsconfig.json',
-          },
-          eslint: {
-            lintCommand:
-              buildTarget === 'client'
-                ? 'eslint "client/src/**/*.{ts,tsx,cjs,mjs,jsx}"'
-                : 'eslint "server/src/**/*.{ts,tsx,cjs,mjs,jsx}"',
-          },
-        }),
+      checker({
+        typescript: {
+          tsconfigPath:
+            buildTarget === 'client'
+              ? 'client/tsconfig.json'
+              : 'server/tsconfig.json',
+        },
+        eslint: {
+          lintCommand:
+            buildTarget === 'client'
+              ? 'eslint "client/src/**/*.{ts,tsx,cjs,mjs,jsx}"'
+              : 'eslint "server/src/**/*.{ts,tsx,cjs,mjs,jsx}"',
+        },
+      }),
       env.VITE_MODE !== 'debug' &&
         shouldUpload &&
         arenaProScript({
