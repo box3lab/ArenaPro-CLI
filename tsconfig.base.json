@@ -6,14 +6,17 @@
     "strict": true,
     "checkJs": true,
     "allowJs": true,
+    "removeComments": false,
+    "declaration": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "experimentalDecorators": true,
     "moduleResolution": "bundler",
-    "noEmit": true,
     "rootDir": ".",
-    "typeRoots": ["./types"]
+    "typeRoots": ["./types"],
+    "declarationDir": "dist",
+    "outDir": "dist"
   }
 }

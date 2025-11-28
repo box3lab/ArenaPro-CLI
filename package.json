@@ -1,6 +1,6 @@
 {
   "name": "create-arena-vite-project",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "bin": {
     "create-arena-vite-project": "./create-arenapro-vite.cjs"
@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "npm-run-all -p dev:*",
     "build": "npm-run-all -p build:*",
+    "tsc": "npm-run-all -p tsc:*",
     "eslint:fix": "eslint --fix",
     "prettier:write": "prettier . --write",
     "dev:server": "VITE_BUILD_TARGET=server vite build --mode development --watch",
@@ -16,6 +17,8 @@
     "build:client": "VITE_BUILD_TARGET=client vite build --mode production",
     "debug:server": "VITE_BUILD_TARGET=server VITE_MODE=debug vite build --mode development",
     "debug:client": "VITE_BUILD_TARGET=client VITE_MODE=debug vite build --mode development",
+    "tsc:client": "tsc -p client/tsconfig.json",
+    "tsc:server": "tsc -p server/tsconfig.json",
     "prepare": "husky"
   },
   "devDependencies": {

@@ -87,13 +87,20 @@ function adjustPackageJson(targetDir, projectName) {
     // 为生成的项目补充 npm 包导出配置，暴露 dist 下的 client/server bundle
     pkg.exports = {
       '.': {
-        import: './dist/server/bundle.server.js',
+        import: './dist/server/src/App.js',
+        types: './dist/server/src/App.d.ts',
       },
       './client': {
-        import: './dist/client/bundle.client.js',
+        import: './dist/client/src/App.js',
+        types: './dist/client/src/App.d.ts',
       },
       './server': {
-        import: './dist/server/bundle.server.js',
+        import: './dist/server/src/App.js',
+        types: './dist/server/src/App.d.ts',
+      },
+      './shares': {
+        import: './dist/shares/src/App.js',
+        types: './dist/shares/src/App.d.ts',
       },
     };
 
