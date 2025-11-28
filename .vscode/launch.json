@@ -4,7 +4,7 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "客户端脚本调试",
+      "name": "Server Script Debug",
       "runtimeArgs": ["--inspect-brk"],
       // 调试路径（指向捆绑包路径）
       "program": "${workspaceFolder}/dist/server/bundle.server.js",
@@ -16,7 +16,7 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "服务端脚本调试",
+      "name": "Client Script Debug",
       "runtimeArgs": ["--inspect-brk"],
       // 调试路径（指向捆绑包路径）
       "program": "${workspaceFolder}/dist/client/bundle.client.js",

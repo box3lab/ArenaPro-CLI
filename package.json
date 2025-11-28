@@ -1,6 +1,6 @@
 {
   "name": "create-arena-vite-project",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "type": "module",
   "bin": {
     "create-arena-vite-project": "./create-arenapro-vite.cjs"
