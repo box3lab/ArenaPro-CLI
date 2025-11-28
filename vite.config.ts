@@ -2,10 +2,8 @@ import type { LibraryFormats } from 'vite';
 import { defineConfig, loadEnv } from 'vite';
 import path, { dirname } from 'path';
 import dao3cfg from './dao3.config.json';
-import {
-  ArenaProScriptPlugin,
-  getBundleConfig,
-} from '@box3lab/arenapro-script-vite';
+import { arenaProScript, getBundleConfig } from 'vite-plugin-arenapro-script';
+import checker from 'vite-plugin-checker';
 
 const __dirname = dirname(__filename);
 
@@ -26,16 +24,31 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
-      shouldUpload
-        ? ArenaProScriptPlugin({
-            outDir: path.resolve(__dirname, outDir),
-            target: buildTarget,
-            ua,
-            auth,
-            mapId,
-            name,
-          })
-        : undefined,
+      env.VITE_MODE !== 'debug' &&
+        checker({
+          typescript: {
+            tsconfigPath:
+              buildTarget === 'client'
+                ? 'client/tsconfig.json'
+                : 'server/tsconfig.json',
+          },
+          eslint: {
+            lintCommand:
+              buildTarget === 'client'
+                ? 'eslint "client/src/**/*.{ts,tsx,cjs,mjs,jsx}"'
+                : 'eslint "server/src/**/*.{ts,tsx,cjs,mjs,jsx}"',
+          },
+        }),
+      env.VITE_MODE !== 'debug' &&
+        shouldUpload &&
+        arenaProScript({
+          outDir: path.resolve(__dirname, outDir),
+          target: buildTarget,
+          ua,
+          auth,
+          mapId,
+          name,
+        }),
     ],
     resolve: {
       alias: {
@@ -57,8 +70,9 @@ export default defineConfig(({ mode }) => {
         fileName: () => `${name}.${buildTarget}.js`,
       },
       outDir,
-      emptyOutDir: false,
+      emptyOutDir: true,
       minify: mode === 'development' ? false : 'esbuild',
+      sourcemap: mode === 'development',
       target: jsTarget,
       rollupOptions: { external: [] },
     },

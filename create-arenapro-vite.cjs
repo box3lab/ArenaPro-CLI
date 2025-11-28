@@ -15,6 +15,7 @@ const INTERNAL_IGNORE = new Set([
   'coverage',
   'npm-debug.log',
   'create-arenapro-vite.cjs',
+  'pnpm-lock.yaml',
   '.husky',
 ]);
 

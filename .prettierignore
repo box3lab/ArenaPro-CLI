@@ -1,6 +1,5 @@
 node_modules/
 .husky/
-.vscode/
 **/.log/
 **/dist/
 GameAPI.d.ts

@@ -1,24 +1,35 @@
 {
   "name": "create-arena-vite-project",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "type": "module",
   "bin": {
     "create-arena-vite-project": "./create-arenapro-vite.cjs"
   },
+  "exports": {
+    ".": {
+      "import": "./dist/server/bundle.server.js"
+    },
+    "./client": {
+      "import": "./dist/client/bundle.client.js"
+    },
+    "./server": {
+      "import": "./dist/server/bundle.server.js"
+    }
+  },
+  "files": [
+    "dist/**/*"
+  ],
   "scripts": {
     "dev": "npm-run-all -p dev:*",
-    "build": "npm-run-all eslint:fix typecheck build:*",
-    "typecheck": "npm-run-all -p typecheck:*",
-    "eslint": "eslint",
+    "build": "npm-run-all -p build:*",
     "eslint:fix": "eslint --fix",
     "prettier:write": "prettier . --write",
-    "prettier:check": "prettier . --check",
     "dev:server": "VITE_BUILD_TARGET=server vite build --mode development --watch",
     "dev:client": "VITE_BUILD_TARGET=client vite build --mode development --watch",
     "build:server": "VITE_BUILD_TARGET=server vite build --mode production",
     "build:client": "VITE_BUILD_TARGET=client vite build --mode production",
-    "typecheck:client": "tsc --noEmit -p client/tsconfig.json",
-    "typecheck:server": "tsc --noEmit -p server/tsconfig.json",
+    "debug:server": "VITE_BUILD_TARGET=server VITE_MODE=debug vite build --mode development",
+    "debug:client": "VITE_BUILD_TARGET=client VITE_MODE=debug vite build --mode development",
     "prepare": "husky"
   },
   "devDependencies": {
@@ -31,6 +42,7 @@
     "typescript": "^5.0.0",
     "typescript-eslint": "^8.48.0",
     "vite": "^5.0.0",
-    "@box3lab/arenapro-script-vite": "^0.1.1"
+    "vite-plugin-checker": "^0.11.0",
+    "vite-plugin-arenapro-script": "^0.1.2"
   }
 }
