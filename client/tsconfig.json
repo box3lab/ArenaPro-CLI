@@ -2,7 +2,6 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "baseUrl": ".",
-    "lib": ["ES2017"],
     "paths": {
       "@src/*": ["./src/*"],
       "@shares/*": ["../shares/*"],

@@ -34,8 +34,8 @@ export default defineConfig(({ mode }) => {
         eslint: {
           lintCommand:
             buildTarget === 'client'
-              ? 'eslint "client/src/**/*.{ts,tsx,cjs,mjs,jsx}"'
-              : 'eslint "server/src/**/*.{ts,tsx,cjs,mjs,jsx}"',
+              ? 'eslint "client/src/**/*.{ts,tsx,js,cjs,mjs,jsx}"'
+              : 'eslint "server/src/**/*.{ts,tsx,js,cjs,mjs,jsx}"',
         },
       }),
       env.VITE_MODE !== 'debug' &&
