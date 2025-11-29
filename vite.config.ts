@@ -21,7 +21,6 @@ export default defineConfig(({ mode }) => {
     format,
     jsTarget,
   } = getBundleConfig(dao3cfg, env);
-
   return {
     plugins: [
       checker({

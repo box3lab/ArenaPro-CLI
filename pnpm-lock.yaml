@@ -7,14 +7,13 @@ settings:
 importers:
 
   .:
-    dependencies:
-      vite-plugin-arenapro-script:
-        specifier: ^0.1.2
-        version: 0.1.2(vite@5.4.21(@types/node@24.10.1))
     devDependencies:
       '@types/node':
         specifier: ^24.10.1
         version: 24.10.1
+      cross-env:
+        specifier: ^10.1.0
+        version: 10.1.0
       eslint:
         specifier: ^9.39.1
         version: 9.39.1
@@ -39,6 +38,9 @@ importers:
       vite:
         specifier: ^5.0.0
         version: 5.4.21(@types/node@24.10.1)
+      vite-plugin-arenapro-script:
+        specifier: ^0.1.6
+        version: 0.1.6(vite@5.4.21(@types/node@24.10.1))
       vite-plugin-checker:
         specifier: ^0.11.0
         version: 0.11.0(eslint@9.39.1)(optionator@0.9.4)(typescript@5.9.3)(vite@5.4.21(@types/node@24.10.1))
@@ -56,6 +58,9 @@ packages:
   '@babel/runtime@7.28.4':
     resolution: {integrity: sha512-Q/N6JNWvIvPnLDvjlE1OUBLPQHH6l3CltCEsHIujp45zQUSSh8K+gHnaEX45yAT1nyngnINhvWtzN+Nb9D8RAQ==}
     engines: {node: '>=6.9.0'}
+
+  '@epic-web/invariant@1.0.0':
+    resolution: {integrity: sha512-lrTPqgvfFQtR/eY/qkIzp98OGdNJu0m5ji3q/nJI8v3SXkRKEnWiOxMmbvcSoAIzv/cGiuvRy57k4suKQSAdwA==}
 
   '@esbuild/aix-ppc64@0.21.5':
     resolution: {integrity: sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==}
@@ -533,6 +538,11 @@ packages:
 
   concat-map@0.0.1:
     resolution: {integrity: sha512-/Srv4dswyQNBfohGpz9o6Yb3Gz3SrUDqBH5rTuhGR7ahtlbYKnVxw2bCFMRljaA7EXHaXZ8wsHdodFvbkhKmqg==}
+
+  cross-env@10.1.0:
+    resolution: {integrity: sha512-GsYosgnACZTADcmEyJctkJIoqAhHjttw7RsFrVoJNXbsWWqaq6Ym+7kZjq6mS45O0jij6vtiReppKQEtqWy6Dw==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   cross-spawn@6.0.6:
     resolution: {integrity: sha512-VqCUuhcd1iB+dsv8gxPttb5iZh/D0iubSP21g36KXdEuf6I5JiioesUVjpCdHV9MZRUfVFlvwtIUyPfxo5trtw==}
@@ -1341,8 +1351,8 @@ packages:
   validate-npm-package-license@3.0.4:
     resolution: {integrity: sha512-DpKm2Ui/xN7/HQKCtpZxoRWBhZ9Z0kqtygG8XCgNQ8ZlDnxuQmWhj566j8fN4Cu3/JmbhsDo7fcAJq4s9h27Ew==}
 
-  vite-plugin-arenapro-script@0.1.2:
-    resolution: {integrity: sha512-i6Lu7U6twXoUPdXGd6KIWakLYlI1ucuTNN8/FuA7Ld6GhrrA5c2SboqNAtXg2CyE4OigYaa61TW+XSBc6XDMyQ==}
+  vite-plugin-arenapro-script@0.1.6:
+    resolution: {integrity: sha512-Qb9O9sSjcbb/+qy6HOV//DiY9VNBUEMp3C7t2kgAoYlWnjYBTTZziDIS0+OudukgwMEY6NH+6Q1WX7p6ZhwjFg==}
     peerDependencies:
       vite: '>=4.0.0'
 
@@ -1461,6 +1471,8 @@ snapshots:
   '@babel/helper-validator-identifier@7.28.5': {}
 
   '@babel/runtime@7.28.4': {}
+
+  '@epic-web/invariant@1.0.0': {}
 
   '@esbuild/aix-ppc64@0.21.5':
     optional: true
@@ -1872,6 +1884,11 @@ snapshots:
       delayed-stream: 1.0.0
 
   concat-map@0.0.1: {}
+
+  cross-env@10.1.0:
+    dependencies:
+      '@epic-web/invariant': 1.0.0
+      cross-spawn: 7.0.6
 
   cross-spawn@6.0.6:
     dependencies:
@@ -2837,7 +2854,7 @@ snapshots:
       spdx-correct: 3.2.0
       spdx-expression-parse: 3.0.1
 
-  vite-plugin-arenapro-script@0.1.2(vite@5.4.21(@types/node@24.10.1)):
+  vite-plugin-arenapro-script@0.1.6(vite@5.4.21(@types/node@24.10.1)):
     dependencies:
       axios: 1.13.2
       chalk: 5.6.2
