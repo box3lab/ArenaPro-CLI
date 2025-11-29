@@ -21,22 +21,24 @@ export default defineConfig(({ mode }) => {
     format,
     jsTarget,
   } = getBundleConfig(dao3cfg, env);
+
   return {
     plugins: [
-      checker({
-        typescript: {
-          tsconfigPath:
-            buildTarget === 'client'
-              ? 'client/tsconfig.json'
-              : 'server/tsconfig.json',
-        },
-        eslint: {
-          lintCommand:
-            buildTarget === 'client'
-              ? 'eslint "client/src/**/*.{ts,tsx,js,cjs,mjs,jsx}"'
-              : 'eslint "server/src/**/*.{ts,tsx,js,cjs,mjs,jsx}"',
-        },
-      }),
+      (env.VITE_MODE === 'debug' || mode === 'production') &&
+        checker({
+          typescript: {
+            tsconfigPath:
+              buildTarget === 'client'
+                ? 'client/tsconfig.json'
+                : 'server/tsconfig.json',
+          },
+          eslint: {
+            lintCommand:
+              buildTarget === 'client'
+                ? 'eslint "client/src/**/*.{ts,tsx,js,cjs,mjs,jsx}"'
+                : 'eslint "server/src/**/*.{ts,tsx,js,cjs,mjs,jsx}"',
+          },
+        }),
       env.VITE_MODE !== 'debug' &&
         shouldUpload &&
         arenaProScript({
@@ -70,7 +72,7 @@ export default defineConfig(({ mode }) => {
       outDir,
       emptyOutDir: true,
       minify: mode === 'development' ? false : 'esbuild',
-      sourcemap: mode === 'development',
+      sourcemap: env.VITE_MODE === 'debug',
       target: jsTarget,
       rollupOptions: { external: [] },
     },
