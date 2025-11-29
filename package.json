@@ -1,13 +1,13 @@
 {
   "name": "create-arena-vite-project",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "type": "module",
   "bin": {
     "create-arena-vite-project": "./create-arenapro-vite.cjs"
   },
   "scripts": {
     "dev": "npm-run-all -p dev:*",
-    "build": "npm-run-all -p build:*",
+    "build": "npm-run-all build:*",
     "tsc": "npm-run-all -p tsc:*",
     "eslint:fix": "eslint --fix",
     "prettier:write": "prettier . --write",
@@ -32,7 +32,7 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.48.0",
     "vite": "^5.4.21",
-    "vite-plugin-arenapro-script": "^0.1.6",
+    "vite-plugin-arenapro-script": "^0.1.7",
     "vite-plugin-checker": "^0.11.0"
   }
 }

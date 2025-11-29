@@ -42,7 +42,7 @@ export default defineConfig(({ mode }) => {
       env.VITE_MODE !== 'debug' &&
         shouldUpload &&
         arenaProScript({
-          outDir: path.resolve(__dirname, outDir),
+          outDir,
           target: buildTarget,
           ua,
           auth,
@@ -74,7 +74,12 @@ export default defineConfig(({ mode }) => {
       minify: mode === 'development' ? false : 'esbuild',
       sourcemap: env.VITE_MODE === 'debug',
       target: jsTarget,
-      rollupOptions: { external: [] },
+      rollupOptions: {
+        external: [],
+        output: {
+          chunkFileNames: `[name].${buildTarget}.chunk.js`,
+        },
+      },
     },
   };
 });
