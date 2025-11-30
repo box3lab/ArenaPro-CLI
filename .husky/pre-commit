@@ -1,1 +1,2 @@
+npm run sync:resources
 npx lint-staged
