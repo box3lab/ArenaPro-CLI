@@ -5,11 +5,7 @@ export default {
     bundle: {
       client: { entry: 'App.ts' },
       server: { entry: 'App.ts' },
-      map: {
-        id: '',
-        playHash: '',
-        enable: false,
-      },
+      enable: true,
     },
   },
   uiIndexPrefix: '',

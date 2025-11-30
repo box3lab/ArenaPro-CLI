@@ -12,7 +12,8 @@ interface ImportMetaEnv {
   readonly VITE_DAO3_UA: string;
 
   /**
-   * 当前要构建 / 上传的 bundle 名，对应 dao3.config.json -> bundles 的 key
+   * 当前要构建 / 上传的 bundle 名，对应 dao3.config.ts -> bundles 的 key。
+   * 为空时表示构建并上传所有启用的 bundle（多入口）。
    */
   readonly VITE_CURRENT_FILE: string;
 

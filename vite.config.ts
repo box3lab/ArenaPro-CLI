@@ -14,26 +14,38 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd());
   const buildTarget =
     (env.VITE_BUILD_TARGET as 'client' | 'server') || 'server';
-  const name = env.VITE_CURRENT_FILE;
   const shouldUpload = env.VITE_UPDATE_FILE === 'true';
+  const currentBundleName = env.VITE_CURRENT_FILE;
 
   const proj = dao3cfg as IDao3Config;
   const { bundles, map, uiIndexPrefix } = proj;
-
-  const bundle = bundles[name];
-  if (!bundle) {
-    throw new Error(`未在 dao3.config.json 里的 bundles 中找到配置: ${name}`);
-  }
-
-  const side = bundle[buildTarget];
   const isClient = buildTarget === 'client';
   const srcRoot = isClient ? 'client' : 'server';
   const outDir = isClient ? 'dist/client' : 'dist/server';
   const isDebug = env.VITE_MODE === 'debug';
-  const mapId = Number(bundle.map?.enable ? bundle.map.id : map.id);
+  const mapId = Number(map.id);
   const ua = env.VITE_DAO3_UA;
   const auth = env.VITE_DAO3_AUTH;
 
+  const inputEntries = Object.entries(bundles).reduce(
+    (entries, [bundleName, bundle]) => {
+      if (currentBundleName && bundleName !== currentBundleName) {
+        return entries;
+      }
+      if (bundle.enable === false) {
+        return entries;
+      }
+
+      const side = bundle[buildTarget];
+      if (!side?.entry) {
+        return entries;
+      }
+
+      entries[bundleName] = path.resolve(`${srcRoot}/src/`, side.entry);
+      return entries;
+    },
+    {} as Record<string, string>
+  );
   return {
     plugins: [
       mode === 'resources' &&
@@ -62,7 +74,7 @@ export default defineConfig(({ mode }) => {
           ua,
           auth,
           mapId,
-          name,
+          name: 'multi',
         }),
     ],
     resolve: {
@@ -75,19 +87,16 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      lib: {
-        entry: path.resolve(`${srcRoot}/src/`, side.entry),
-        formats: [isClient ? 'es' : 'cjs'],
-        fileName: () => `${name}.${buildTarget}.js`,
-      },
       outDir,
       emptyOutDir: true,
       minify: mode === 'development' ? false : 'esbuild',
       sourcemap: isDebug,
       target: isClient ? 'esnext' : 'node16',
       rollupOptions: {
+        input: inputEntries,
         external: [],
         output: {
+          entryFileNames: `[name].${buildTarget}.js`,
           chunkFileNames: `[name].${buildTarget}.chunk.js`,
         },
       },
