@@ -3,6 +3,7 @@ import { defineConfig, loadEnv } from 'vite';
 import path, { dirname } from 'path';
 import dao3cfg from './dao3.config';
 import {
+  ArenaAuth,
   ArenaSyncResourcesAll,
   ArenaUpdateScript,
 } from 'vite-plugin-arenapro-script';
@@ -48,6 +49,10 @@ export default defineConfig(({ mode }) => {
   );
   return {
     plugins: [
+      mode === 'auth' &&
+        ArenaAuth({
+          fileName: '.env',
+        }),
       mode === 'resources' &&
         ArenaSyncResourcesAll({
           mapId,

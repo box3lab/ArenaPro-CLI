@@ -11,6 +11,5 @@ export default {
   uiIndexPrefix: '',
   map: {
     id: '',
-    playHash: '',
   },
 } as IDao3Config;
