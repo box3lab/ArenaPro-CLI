@@ -2,6 +2,8 @@
 
 ArenaPro 的 Vite 模板与脚手架，用于快速创建 Vite 前端项目。
 
+文档：https://docs.dao3.fun/arenapro/zh/vite/guide/
+
 ## 目录结构
 
 - `client/`：客户端应用源码
