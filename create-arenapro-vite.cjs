@@ -18,6 +18,7 @@ const INTERNAL_IGNORE = new Set([
   'pnpm-lock.yaml',
   'LICENSE',
   '.husky',
+  'cli',
 ]);
 
 // 当前一次执行时的目标目录，用于避免把历史生成结果再次当作模板复制
@@ -84,6 +85,10 @@ function adjustPackageJson(targetDir, projectName) {
     if (pkg.bin) {
       delete pkg.bin;
     }
+    // 生成的项目不再作为 CLI 包发布，移除 dependencies 字段
+    if (pkg.dependencies) {
+      delete pkg.dependencies;
+    }
 
     // 为生成的项目补充 npm 包导出配置，暴露 dist 下的 client/server bundle
     pkg.exports = {
@@ -142,7 +147,13 @@ function writeGitignore(targetDir) {
 
 function main() {
   const args = process.argv.slice(2);
-  const projectName = args[0] || 'arenapro-vite-app';
+  const projectName = args[0];
+  if (!projectName) {
+    console.error('\n[创建中止] 未指定项目目录名称。');
+    console.error('用法示例：');
+    console.error('  npx create-arena-vite-project my-app');
+    process.exit(1);
+  }
   const cwd = process.cwd();
   const targetDir = path.resolve(cwd, projectName);
 

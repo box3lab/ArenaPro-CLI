@@ -8,8 +8,4 @@ export default {
       enable: true,
     },
   },
-  uiIndexPrefix: '',
-  map: {
-    id: '',
-  },
 } as IDao3Config;

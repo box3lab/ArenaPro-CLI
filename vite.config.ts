@@ -1,46 +1,31 @@
-import type { IDao3Config } from 'vite-plugin-arenapro-script';
 import type { PluginOption } from 'vite';
 import { defineConfig, loadEnv } from 'vite';
 import path, { dirname } from 'path';
 import dao3cfg from './dao3.config';
-import {
-  ArenaAuth,
-  ArenaSyncResourcesAll,
-  ArenaUpdateScript,
-} from 'vite-plugin-arenapro-script';
+import { ArenaUpdateScript } from 'vite-plugin-arenapro-script';
 import checker from 'vite-plugin-checker';
 
 const __dirname = dirname(__filename);
 
 export default defineConfig(({ mode }) => {
-  // 读取当前 mode 对应的环境变量
   const env = loadEnv(mode, process.cwd());
   const buildTarget =
     (env.VITE_BUILD_TARGET as 'client' | 'server') || 'server';
   const shouldUpload = env.VITE_UPDATE_FILE === 'true';
   const currentBundleName = env.VITE_CURRENT_FILE;
 
-  // Arena 项目级配置（bundle 列表、地图信息等）
-  const proj = dao3cfg as IDao3Config;
-  const { bundles, map, uiIndexPrefix } = proj;
   const isClient = buildTarget === 'client';
-  const srcRoot = isClient ? 'client' : 'server';
+  const srcRoot = isClient ? 'client' : 'server'; // 请勿修改
   const outDir = isClient ? 'dist/client' : 'dist/server';
-  const mapId = Number(map.id);
-  const ua = env.VITE_DAO3_UA;
-  const auth = env.VITE_DAO3_AUTH;
 
-  // 根据 mode 计算本次构建需要启用的功能
-  const isAuthMode = mode === 'auth';
-  const isResourcesMode = mode === 'resources';
   const isDebugMode = mode === 'debug';
   const isLintMode = mode === 'debug' || mode === 'production';
-  const isUploadMode = shouldUpload && !isResourcesMode && !isDebugMode;
+  const isUploadMode = shouldUpload && !isDebugMode;
 
   // 从 bundles 生成 rollup 多入口配置
   const inputEntries: Record<string, string> = {};
 
-  for (const [bundleName, bundle] of Object.entries(bundles)) {
+  for (const [bundleName, bundle] of Object.entries(dao3cfg.bundles)) {
     if (currentBundleName && bundleName !== currentBundleName) {
       continue;
     }
@@ -72,35 +57,12 @@ export default defineConfig(({ mode }) => {
     );
   }
 
-  if (isAuthMode) {
-    plugins.push(
-      ArenaAuth({
-        fileName: '.env',
-      })
-    );
-  }
-
-  if (isResourcesMode) {
-    plugins.push(
-      ArenaSyncResourcesAll({
-        mapId,
-        dir: __dirname,
-        ua,
-        auth,
-        uiIndexPrefix,
-      })
-    );
-  }
-
   if (isUploadMode) {
     plugins.push(
       ArenaUpdateScript({
         outDir,
         target: buildTarget,
-        ua,
-        auth,
-        mapId,
-        name: 'multi',
+        env,
       })
     );
   }
