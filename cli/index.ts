@@ -131,7 +131,7 @@ cli.command('debug [target]', '调试构建（debug）').action((target = 'all')
 });
 
 cli
-  .command('res [mode]', '从神岛地图内同步资源（共享资源）')
+  .command('resource [mode]', '从神岛地图内同步资源（共享资源）')
   .alias('r')
   .option('-s [scope]', '同步范围（all|api|assets|ui），默认 all', {
     default: 'all',
@@ -239,7 +239,7 @@ cli
     console.log(`下一步建议：`);
     console.log(`  1. cd ${name}  # 切换终端路径到新工程`);
     console.log(`  2. apc login   # 从神岛授权账户信息`);
-    console.log(`  3. apc res     # 从神岛地图内同步资源（共享资源）`);
+    console.log(`  3. apc resource     # 从神岛地图内同步资源（共享资源）`);
     console.log(`  4. apc dev     # 开启开发服务器`);
   });
 

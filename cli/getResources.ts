@@ -257,7 +257,7 @@ export function buildGameAssetsDts(
   },
   mapId: number
 ): string {
-  let configDts = `// 可在命令行执行【npx apc res】重新同步资源
+  let configDts = `// 可在命令行执行【apc resource】重新同步资源
 // 生成时间: ${formatTime()}`;
 
   configDts = processResources(

@@ -42,17 +42,17 @@ apc debug server  # 只构建 server
 
 - **target**：`all | client | server`，默认 `all`
 
-### `apc res [mode]`
+### `apc resource [mode]`
 
 从神岛地图内同步资源（共享资源）：
 
 ```bash
-apc res               # 使用 .env 同步全部资源
-apc res dev           # 使用 .env.dev 同步
-apc res prod          # 使用 .env.prod 同步
-apc res -s assets  # 仅同步静态资源
-apc res -s ui      # 仅同步 UI 资源
-apc res -s api     # 仅同步 API 定义
+apc resource               # 使用 .env 同步全部资源
+apc resource dev           # 使用 .env.dev 同步
+apc resource prod          # 使用 .env.prod 同步
+apc resource -s assets  # 仅同步静态资源
+apc resource -s ui      # 仅同步 UI 资源
+apc resource -s api     # 仅同步 API 定义
 ```
 
 参数说明：

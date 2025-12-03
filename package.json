@@ -1,6 +1,6 @@
 {
   "name": "@box3lab/arenapro-vite-cli",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "type": "module",
   "bin": {
     "create-arena-vite-project": "./create-arenapro-vite.cjs",
@@ -24,12 +24,12 @@
     "prettier:write": "prettier . --write",
     "prepare": "husky",
     "dao3:login": "apc login",
-    "dao3:resource": "apc res",
+    "dao3:resource": "apc resource",
     "debug:server": "apc debug server",
     "debug:client": "apc debug client"
   },
   "devDependencies": {
-    "@box3lab/arenapro-vite-cli": "^0.3.0",
+    "@box3lab/arenapro-vite-cli": "^0.3.3",
     "eslint": "^9.39.1",
     "husky": "^9.1.7",
     "i18next": "^25.7.1",
