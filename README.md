@@ -11,20 +11,6 @@ ArenaPro 的 Vite 模板与脚手架，用于快速创建 Vite 前端项目。
 - `shares/`：前后端共享代码
 - `i18n/`：多语言配置与资源
 
-## 本地使用
-
-使用 npm/npx 创建新项目：
-
-```bash
-npx create-arena-vite-project my-app
-```
-
-```bash
-cd my-app
-npm install
-npm run dev
-```
-
 即启动开发服务器。
 
 ## 开发说明
