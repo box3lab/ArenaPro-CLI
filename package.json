@@ -1,11 +1,20 @@
 {
   "name": "@box3lab/arenapro-vite-cli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "bin": {
     "create-arena-vite-project": "./create-arenapro-vite.cjs",
     "apc": "./cli/dist/index.js"
   },
+  "keywords": [
+    "vite",
+    "arena",
+    "dao3",
+    "box3lab",
+    "arenapro",
+    "cli"
+  ],
+  "author": "神岛实验室",
   "scripts": {
     "dev": "apc dev",
     "build": "apc build",
@@ -20,6 +29,7 @@
     "debug:client": "apc debug client"
   },
   "devDependencies": {
+    "@box3lab/arenapro-vite-cli": "^0.3.0",
     "eslint": "^9.39.1",
     "husky": "^9.1.7",
     "i18next": "^25.7.1",
@@ -31,8 +41,8 @@
     "vite-plugin-checker": "^0.11.0"
   },
   "dependencies": {
-    "cac": "^6.7.14",
     "axios": "^1.13.2",
+    "cac": "^6.7.14",
     "chalk": "^5.6.2",
     "form-data": "^4.0.5",
     "node-rsa": "^1.1.1"

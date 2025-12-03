@@ -89,7 +89,12 @@ function adjustPackageJson(targetDir, projectName) {
     if (pkg.dependencies) {
       delete pkg.dependencies;
     }
-
+    if (pkg.keywords) {
+      delete pkg.keywords;
+    }
+    if (pkg.author) {
+      delete pkg.author;
+    }
     // 为生成的项目补充 npm 包导出配置，暴露 dist 下的 client/server bundle
     pkg.exports = {
       '.': {
