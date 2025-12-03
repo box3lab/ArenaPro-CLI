@@ -1,6 +1,6 @@
 {
   "name": "create-arena-vite-project",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "type": "module",
   "bin": {
     "create-arena-vite-project": "./create-arenapro-vite.cjs",
@@ -14,12 +14,12 @@
     "eslint:fix": "eslint --fix",
     "prettier:write": "prettier . --write",
     "prepare": "husky",
+    "dao3:login": "apc login",
+    "dao3:resource": "apc res",
     "debug:server": "apc debug server",
     "debug:client": "apc debug client"
   },
   "devDependencies": {
-    "@types/node": "^24.10.1",
-    "cross-env": "^10.1.0",
     "eslint": "^9.39.1",
     "husky": "^9.1.7",
     "i18next": "^25.7.1",
