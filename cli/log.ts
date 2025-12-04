@@ -14,7 +14,7 @@ async function runCmdCapture(
   return new Promise((resolve) => {
     const child = spawn(command, args, {
       cwd: process.cwd(),
-      shell: process.platform === 'win32',
+      shell: true,
     });
 
     const chunks: Buffer[] = [];
@@ -68,7 +68,7 @@ export function registerLogCommands(cli: CAC) {
 
     // CLI 自身信息（版本号与 index.ts 保持一致）
     console.log(chalk.bold.cyan('\nArenaPro CLI'));
-    console.log('版本：', chalk.green(cli.outputVersion()));
+    console.log(cli.outputVersion());
 
     // PATH 环境变量
     const rawPath =

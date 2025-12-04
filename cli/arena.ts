@@ -34,7 +34,7 @@ async function runCmdCapture(
   return new Promise((resolve) => {
     const child = spawn(command, args, {
       cwd: process.cwd(),
-      shell: process.platform === 'win32',
+      shell: true,
     });
 
     const chunks: Buffer[] = [];
