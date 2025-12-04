@@ -66,6 +66,7 @@ function runCmdAsync(
     const child = spawn(command, args, {
       stdio: 'inherit',
       cwd: process.cwd(),
+      shell: true,
       ...options,
     });
 
