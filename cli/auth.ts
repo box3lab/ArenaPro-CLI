@@ -2,7 +2,6 @@ import http from 'node:http';
 import url from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
-import { exec } from 'node:child_process';
 //@ts-ignore
 import NodeRSA from 'node-rsa';
 import { DAO3_BASE, openBrowser, upsertEnv } from './config.js';

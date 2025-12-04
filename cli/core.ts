@@ -1,4 +1,3 @@
-import { spawn } from 'node:child_process';
 import process from 'node:process';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -15,42 +14,6 @@ export const logSuccess = (text: string) => {
 export const logError = (text: string) => {
   console.error(chalk.red(`✖ ${text}`));
 };
-
-export function runCmd(
-  command: string,
-  args: string[] = [],
-  options: Record<string, unknown> = {}
-) {
-  const child = spawn(command, args, {
-    stdio: 'inherit',
-    cwd: process.cwd(),
-    shell: true,
-    ...options,
-  });
-
-  child.on('exit', (code) => {
-    process.exit(code ?? 0);
-  });
-}
-
-export function runCmdAsync(
-  command: string,
-  args: string[] = [],
-  options: Record<string, unknown> = {}
-): Promise<number> {
-  return new Promise((resolve) => {
-    const child = spawn(command, args, {
-      stdio: 'inherit',
-      cwd: process.cwd(),
-      shell: true,
-      ...options,
-    });
-
-    child.on('exit', (code) => {
-      resolve(code ?? 0);
-    });
-  });
-}
 
 export function loadEnvFromFile(fileName: string) {
   const envPath = path.resolve(process.cwd(), fileName);
@@ -79,32 +42,4 @@ export function loadEnvFromFile(fileName: string) {
   }
 
   return result;
-}
-
-export function runTsc(args: string[] = []) {
-  runCmd('npx', ['tsc', ...args]);
-}
-
-export function runViteBuild(
-  mode: string,
-  extraEnv: Record<string, string> = {}
-) {
-  runCmd('npx', ['vite', 'build', '--mode', mode], {
-    env: {
-      ...process.env,
-      ...extraEnv,
-    },
-  });
-}
-
-export function runViteBuildWatch(
-  mode: string,
-  extraEnv: Record<string, string> = {}
-) {
-  runCmd('npx', ['vite', 'build', '--mode', mode, '--watch'], {
-    env: {
-      ...process.env,
-      ...extraEnv,
-    },
-  });
 }

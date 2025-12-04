@@ -1,23 +1,5 @@
 ## 命令一览
 
-## 项目构建与调试
-
-### `apc dev [target]`
-
-别名：`apc d`
-
-开发构建（development），以 watch 模式持续编译：
-
-```bash
-apc dev           # 同时编译 client + server（默认）
-apc dev client    # 只编译 client
-apc dev server    # 只编译 server
-```
-
-参数说明：
-
-- **target**：`all | client | server`，默认 `all`
-
 ## 地图相关命令
 
 ### `apc list`
@@ -110,51 +92,13 @@ apc npmlist
 - 按发布时间倒序排序，展示：包名、版本、简介、发布时间、发布者
 - 包名支持在支持 OSC 8 的终端中点击，跳转至对应 npm 包页面
 
-### `apc install [pkg]`
-
-别名：`apc in`
-
-在当前工程中安装神岛组织下的 npm 包：
+示例：在当前工程中安装 / 卸载某个包（手动执行 npm 命令）：
 
 ```bash
-apc install react             # 实际安装 @dao3fun/react 到 dependencies
-apc install react -D         # 安装到 devDependencies
-apc install react -p pnpm    # 使用 pnpm 安装
-apc install @dao3fun/react   # 也支持显式带作用域
+npm install <包名>            # 安装到 dependencies
+npm install <包名> -D        # 安装到 devDependencies
+npm uninstall <包名>        # 卸载包
 ```
-
-参数说明：
-
-- **pkg**：包名；如果不带作用域，会自动补全为 `@dao3fun/<pkg>`
-- **-D, --dev**：是否安装到 devDependencies
-- **-p**：包管理器，`npm | pnpm | yarn | bun`，默认 `npm`
-
-安装过程会打印：
-
-- 使用的包管理器
-- 实际安装的完整包名
-- 安装到 dependencies 还是 devDependencies
-
-### `apc uninstall [pkg]`
-
-别名：`apc un`
-
-在当前工程中卸载神岛组织下的 npm 包：
-
-```bash
-apc uninstall react          # 卸载 @dao3fun/react
-apc uninstall react -p pnpm  # 使用 pnpm 卸载
-```
-
-参数说明：
-
-- **pkg**：包名；如果不带作用域，会自动补全为 `@dao3fun/<pkg>`
-- **-p**：包管理器，`npm | pnpm | yarn | bun`，默认 `npm`
-
-卸载过程会打印：
-
-- 使用的包管理器
-- 实际卸载的完整包名
 
 ### `apc build [target]`
 
@@ -197,16 +141,15 @@ apc resource               # 使用 .env 同步全部资源
 apc resource --env dev     # 使用 .env.dev 同步
 apc resource --env prod    # 使用 .env.prod 同步
 apc resource -s assets     # 仅同步静态资源
-apc resource -s ui         # 仅同步 UI 资源
 apc resource -s api        # 仅同步 API 定义
 ```
 
 参数说明：
 
 - **--env [mode]**：可选，用于选择 `.env` 文件后缀，例如 `dev` 对应 `.env.dev`
-- **-s, --scope**：`all | api | assets | ui`，默认 `all`
+- **-s, --scope**：`all | api | assets`，默认 `all`
 
-在 scope 为 `assets | ui | all` 时，会检查以下环境变量是否齐全：
+在 scope 为 `assets | all` 时，会检查以下环境变量是否齐全：
 
 - `VITE_DAO3_MAP_ID`
 - `VITE_DAO3_AUTH`（局部）
@@ -221,23 +164,15 @@ apc resource -s api        # 仅同步 API 定义
 
 别名：`apc c`
 
-创建 ArenaPro Vite 基础工程：
+在当前目录下创建 ArenaPro Vite 基础工程：
 
 ```bash
 apc create my-project
-apc create my-project -p pnpm
 ```
 
 参数说明：
 
 - **name**：必填，新工程目录名
-- **-p**：包管理器，`npm | pnpm | yarn | bun`，默认 `npm`
-
-命令会串行完成：
-
-- 初始化脚手架工程（`npx create-arena-vite-project <name>`）
-- 安装依赖
-- 在新工程目录中执行一次 `apc build` 以验证构建是否正常
 
 ## 登录与环境
 
@@ -286,34 +221,4 @@ apc login --env dev    # 仅写入当前工程的 .env.dev（不写全局）
 
 ## TypeScript 工具
 
-### `apc tsc [target]`
-
-别名：`apc t`
-
-编译 TypeScript 并输出：
-
-```bash
-apc tsc          # 同时编译 client + server（默认）
-apc tsc client   # 只编译 client（使用 client/tsconfig.json）
-apc tsc server   # 只编译 server（使用 server/tsconfig.json）
-```
-
-参数说明：
-
-- **target**：`all | client | server`，默认 `all`
-
-### `apc tsc-check [target]`
-
-别名：`apc tc`
-
-仅进行 TypeScript 类型检查（不输出编译结果）：
-
-```bash
-apc tsc-check          # 同时检查 client + server（默认）
-apc tsc-check client   # 只检查 client
-apc tsc-check server   # 只检查 server
-```
-
-参数说明：
-
-- **target**：`all | client | server`，默认 `all`
+> 目前 CLI 中已不再内置 `tsc` / `tsc-check` 相关子命令，如需编译或类型检查，请直接使用 `npx tsc` 或在项目脚本中调用。

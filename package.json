@@ -1,6 +1,6 @@
 {
   "name": "@box3lab/arenapro-cli",
-  "version": "0.3.8",
+  "version": "0.4.0",
   "type": "module",
   "bin": {
     "create-arena-vite-project": "./create-arenapro-vite.cjs",
@@ -16,16 +16,26 @@
   ],
   "author": "神岛实验室",
   "scripts": {
-    "dev": "apc dev",
-    "build": "apc build",
-    "tsc": "apc tsc",
+    "dev": "npm-run-all -p dev:*",
+    "build": "npm-run-all build:*",
+    "tsc": "npm-run-all -p tsc:*",
+    "tsc:check": "npm-run-all tsc:check:*",
     "eslint:fix": "eslint --fix",
     "prettier:write": "prettier . --write",
-    "prepare": "husky",
-    "debug:server": "apc debug server",
-    "debug:client": "apc debug client"
+    "tsc:client": "tsc -p client/tsconfig.json",
+    "tsc:server": "tsc -p server/tsconfig.json",
+    "tsc:check:client": "tsc -noEmit -p client/tsconfig.json",
+    "tsc:check:server": "tsc -noEmit -p server/tsconfig.json",
+    "dev:server": "cross-env VITE_BUILD_TARGET=server vite build --mode development --watch",
+    "dev:client": "cross-env VITE_BUILD_TARGET=client vite build --mode development --watch",
+    "build:server": "cross-env VITE_BUILD_TARGET=server vite build --mode production",
+    "build:client": "cross-env VITE_BUILD_TARGET=client vite build --mode production",
+    "debug:server": "cross-env VITE_BUILD_TARGET=server vite build --mode debug",
+    "debug:client": "cross-env VITE_BUILD_TARGET=client vite build --mode debug",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "@types/node": "^24.10.1",
     "eslint": "^9.39.1",
     "husky": "^9.1.7",
     "i18next": "^25.7.1",
@@ -34,7 +44,9 @@
     "typescript-eslint": "^8.48.1",
     "vite": "^5.4.21",
     "vite-plugin-arenapro-script": "^0.2.4",
-    "vite-plugin-checker": "^0.11.0"
+    "vite-plugin-checker": "^0.11.0",
+    "npm-run-all": "^4.1.5",
+    "cross-env": "^10.1.0"
   },
   "dependencies": {
     "axios": "^1.13.2",

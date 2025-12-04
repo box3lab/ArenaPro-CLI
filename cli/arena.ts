@@ -6,16 +6,7 @@ import chalk from 'chalk';
 import type cac from 'cac';
 import { createServer } from './auth.js';
 import { syncResourcesAllCli } from './getResources.js';
-import {
-  logStep,
-  logSuccess,
-  logError,
-  runCmdAsync,
-  loadEnvFromFile,
-  runTsc,
-  runViteBuild,
-  runViteBuildWatch,
-} from './core.js';
+import { logStep, logError, loadEnvFromFile } from './core.js';
 import { loadGlobalConfig, NameConfig, saveGlobalConfig } from './env.js';
 import type { UgcRow } from './config.js';
 import {
@@ -67,20 +58,6 @@ async function runCmdCapture(
 }
 
 export function registerArenaCommands(cli: cac.CAC) {
-  cli
-    .command('dev [target]', '开发构建（development）')
-    .alias('d')
-    .action((target = 'all') => {
-      if (target === 'server') {
-        runViteBuildWatch('development', { VITE_BUILD_TARGET: 'server' });
-      } else if (target === 'client') {
-        runViteBuildWatch('development', { VITE_BUILD_TARGET: 'client' });
-      } else {
-        runViteBuildWatch('development', { VITE_BUILD_TARGET: 'server' });
-        runViteBuildWatch('development', { VITE_BUILD_TARGET: 'client' });
-      }
-    });
-
   cli
     .command('set [mapid]', '将指定地图信息写入 env 文件')
     .option('--env [mode]', '指定使用的 env 文件后缀')
@@ -181,36 +158,9 @@ export function registerArenaCommands(cli: cac.CAC) {
     });
 
   cli
-    .command('build [target]', '正式构建（production）')
-    .alias('b')
-    .action((target = 'all') => {
-      if (target === 'server') {
-        runViteBuild('production', { VITE_BUILD_TARGET: 'server' });
-      } else if (target === 'client') {
-        runViteBuild('production', { VITE_BUILD_TARGET: 'client' });
-      } else {
-        runViteBuild('production', { VITE_BUILD_TARGET: 'server' });
-        runViteBuild('production', { VITE_BUILD_TARGET: 'client' });
-      }
-    });
-
-  cli
-    .command('debug [target]', '调试构建（debug）')
-    .action((target = 'all') => {
-      if (target === 'server') {
-        runViteBuild('debug', { VITE_BUILD_TARGET: 'server' });
-      } else if (target === 'client') {
-        runViteBuild('debug', { VITE_BUILD_TARGET: 'client' });
-      } else {
-        runViteBuild('debug', { VITE_BUILD_TARGET: 'server' });
-        runViteBuild('debug', { VITE_BUILD_TARGET: 'client' });
-      }
-    });
-
-  cli
     .command('resource', '从神岛地图内同步资源（共享资源）')
     .alias('r')
-    .option('-s [scope]', '同步范围（all|api|assets|ui），默认 all', {
+    .option('-s [scope]', '同步范围（all|api|assets），默认 all', {
       default: 'all',
     })
     .option('--env [mode]', '指定使用的 env 文件后缀')
@@ -232,20 +182,15 @@ export function registerArenaCommands(cli: cac.CAC) {
       const ua = localEnv.VITE_DAO3_UA || global.userAgent;
       const auth = localEnv.VITE_DAO3_AUTH || global.authToken;
 
-      const scope = (options.s || 'all') as 'all' | 'api' | 'assets' | 'ui';
+      const scope = (options.s || 'all') as 'all' | 'api' | 'assets';
 
-      if (
-        scope !== 'all' &&
-        scope !== 'api' &&
-        scope !== 'assets' &&
-        scope !== 'ui'
-      ) {
-        logError(`无效的 scope：${options.s}，请使用 all|api|assets|ui`);
+      if (scope !== 'all' && scope !== 'api' && scope !== 'assets') {
+        logError(`无效的 scope：${options.s}，请使用 all|api|assets`);
         process.exit(1);
       }
 
       // 对仅访问地图资源的 scope 做前置校验
-      if (scope === 'assets' || scope === 'ui' || scope === 'all') {
+      if (scope === 'assets' || scope === 'all') {
         const problems: string[] = [];
         if (!rawMapId || Number.isNaN(mapId)) {
           problems.push('VITE_DAO3_MAP_ID');
@@ -471,72 +416,6 @@ export function registerArenaCommands(cli: cac.CAC) {
     );
 
   cli
-    .command('create [name]', '创建 ArenaPro Vite 基础工程')
-    .alias('c')
-    .option('-p [p]', '包管理器（npm|pnpm|yarn|bun），默认 npm')
-    .action(async (name: string, options: { p?: string }) => {
-      if (!name) {
-        logError('缺少必须参数：<name> (项目名称)');
-        console.log('用法示例：');
-        console.log(chalk.gray('  apc create my-arena-app'));
-        process.exit(1);
-      }
-
-      const createArgs = ['create-arena-vite-project', name];
-
-      // 1) 创建脚手架工程
-      logStep('1) 创建脚手架工程...');
-      const codeCreate = await runCmdAsync('npx', createArgs);
-      if (codeCreate !== 0) {
-        process.exit(codeCreate);
-      }
-
-      const projectDir = path.resolve(process.cwd(), name);
-
-      const p = (options.p || 'npm').toLowerCase();
-
-      // 2) 安装依赖
-      logStep('2) 正在安装依赖中，请稍后....');
-      const installCmd =
-        p === 'pnpm' || p === 'yarn' || p === 'bun' ? p : 'npm';
-      const installArgs = installCmd === 'yarn' ? [] : ['install'];
-      const codeInstall = await runCmdAsync(installCmd, installArgs, {
-        cwd: projectDir,
-      });
-      if (codeInstall !== 0) {
-        process.exit(codeInstall);
-      }
-
-      // 3) 构建工程：使用 apc build（通过 npx 调用）
-      logStep('3) 正在测试工程是否正常，请稍后....');
-      const codeBuild = await runCmdAsync('npx', ['apc', 'build'], {
-        cwd: projectDir,
-      });
-      if (codeBuild !== 0) {
-        process.exit(codeBuild);
-      }
-
-      logSuccess('项目创建、依赖安装与构建均已完成，工程正常 ✅');
-      console.log('下一步建议：');
-      console.log(
-        `  1. ${chalk.cyan(`cd ${name}`)}  ${chalk.gray(
-          '# 切换终端路径到新工程'
-        )}`
-      );
-      console.log(
-        `  2. ${chalk.cyan('apc login')}   ${chalk.gray('# 从神岛授权账号信息')}`
-      );
-      console.log(
-        `  3. ${chalk.cyan('apc resource')} ${chalk.gray(
-          '# 从神岛地图内同步资源（共享资源）'
-        )}`
-      );
-      console.log(
-        `  4. ${chalk.cyan('apc dev')}     ${chalk.gray('# 开启开发服务器')}`
-      );
-    });
-
-  cli
     .command('login', '从神岛授权账号信息')
     .alias('l')
     .option('--env [mode]', '写入当前工程的 env 文件（不写入全局）。')
@@ -552,6 +431,34 @@ export function registerArenaCommands(cli: cac.CAC) {
       }
 
       createServer(envFile);
+    });
+
+  cli
+    .command('create [name]', '创建 ArenaPro Vite 基础工程')
+    .alias('c')
+    .action(async (name: string) => {
+      if (!name) {
+        logError('缺少必须参数：<name> (项目名称)');
+        console.log('用法示例：');
+        console.log(chalk.gray('  apc create my-arena-app'));
+        process.exit(1);
+      }
+
+      logStep('正在创建 ArenaPro Vite 工程，请稍候...');
+
+      try {
+        const scriptUrl = new URL(
+          '../../create-arenapro-vite.cjs',
+          import.meta.url
+        );
+
+        // 直接在当前进程中执行 CJS 脚本，脚本内部会根据 process.argv 自行解析参数
+        await import(scriptUrl.href);
+      } catch (e) {
+        logError('项目创建失败，请检查上方输出信息。');
+        console.error(chalk.gray(String(e)));
+        process.exit(1);
+      }
     });
 
   cli
@@ -649,33 +556,5 @@ export function registerArenaCommands(cli: cac.CAC) {
         '  远程仓库   =',
         gitRemote ? chalk.gray(gitRemote) : chalk.dim('(未配置远程仓库)')
       );
-    });
-
-  cli
-    .command('tsc [target]', '编译 TypeScript 并输出')
-    .alias('t')
-    .action((target: string | undefined = 'all') => {
-      if (target === 'client') {
-        runTsc(['-p', 'client/tsconfig.json']);
-      } else if (target === 'server') {
-        runTsc(['-p', 'server/tsconfig.json']);
-      } else {
-        runTsc(['-p', 'client/tsconfig.json']);
-        runTsc(['-p', 'server/tsconfig.json']);
-      }
-    });
-
-  cli
-    .command('tsc-check [target]', '仅 TypeScript 类型检查')
-    .alias('tc')
-    .action((target: string | undefined = 'all') => {
-      if (target === 'client') {
-        runTsc(['-noEmit', '-p', 'client/tsconfig.json']);
-      } else if (target === 'server') {
-        runTsc(['-noEmit', '-p', 'server/tsconfig.json']);
-      } else {
-        runTsc(['-noEmit', '-p', 'client/tsconfig.json']);
-        runTsc(['-noEmit', '-p', 'server/tsconfig.json']);
-      }
     });
 }

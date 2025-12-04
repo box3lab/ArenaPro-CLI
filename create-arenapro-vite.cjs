@@ -16,6 +16,7 @@ const INTERNAL_IGNORE = new Set([
   'npm-debug.log',
   'create-arenapro-vite.cjs',
   'pnpm-lock.yaml',
+  'bun.lock',
   'LICENSE',
   '.husky',
   'cli',
