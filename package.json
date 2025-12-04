@@ -1,6 +1,6 @@
 {
   "name": "@box3lab/arenapro-cli",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "type": "module",
   "bin": {
     "create-arena-vite-project": "./create-arenapro-vite.cjs",

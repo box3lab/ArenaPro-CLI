@@ -3,12 +3,14 @@
 import cac from 'cac';
 import { registerNpmCommands } from './npm.js';
 import { registerArenaCommands } from './arena.js';
+import { registerLogCommands } from './log.js';
 
 // @ts-ignore
 const cli = cac('apc');
 
 registerNpmCommands(cli);
 registerArenaCommands(cli);
+registerLogCommands(cli);
 
 cli.help();
 cli.version('0.1.2');
