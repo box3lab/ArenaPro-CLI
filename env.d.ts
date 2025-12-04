@@ -2,16 +2,6 @@
 
 interface ImportMetaEnv {
   /**
-   * 神岛账户 Token（Authorization 头）
-   */
-  readonly VITE_DAO3_AUTH: string;
-
-  /**
-   * 客户端 UA 标识，用于请求头 X-Dao-Ua / user-agent
-   */
-  readonly VITE_DAO3_UA: string;
-
-  /**
    * 当前要构建 / 上传的 bundle 名，对应 dao3.config.ts -> bundles 的 key。
    * 为空时表示构建并上传所有启用的 bundle（多入口）。
    */

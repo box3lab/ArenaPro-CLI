@@ -3,9 +3,12 @@ import url from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import { exec } from 'node:child_process';
+//@ts-ignore
 import NodeRSA from 'node-rsa';
-import { DAO3_BASE } from './config.js';
+import { DAO3_BASE, openBrowser, upsertEnv } from './config.js';
 import type { ParsedUrlQuery } from 'node:querystring';
+import { NameConfig, saveGlobalConfig } from './env.js';
+import chalk from 'chalk';
 
 // 本地回调端口
 const PORT = 25315;
@@ -35,61 +38,40 @@ OskVmbVl2Bxn6Q==
 
 let loginState: string | null = null;
 
-// 跨平台打开浏览器
-function openBrowser(targetUrl: string) {
-  const { platform } = process;
+// 写入全局配置或本地 .env（二选一）：
+// - 未指定 envFile：写入全局配置
+// - 指定 envFile：仅写入当前工程的 env 文件，不改动全局配置
+function saveTokenToEnv(token: string, userAgent: string, envFile?: string) {
+  // 1) 如有需要，可选写入当前工程的 env 文件（例如 .env 或 .env.dev）
+  if (envFile) {
+    try {
+      const envPath = path.resolve(process.cwd(), envFile);
+      let content = '';
 
-  let command;
+      content = upsertEnv(envPath, content, 'VITE_DAO3_AUTH', String(token));
+      content = upsertEnv(envPath, content, 'VITE_DAO3_UA', String(userAgent));
 
-  if (platform === 'darwin') {
-    command = `open "${targetUrl}"`;
-  } else if (platform === 'win32') {
-    command = `start "" "${targetUrl}"`;
-  } else {
-    command = `xdg-open "${targetUrl}"`;
+      fs.writeFileSync(envPath, content, 'utf8');
+      console.log(
+        chalk.green('✔ 授权信息已写入 ') +
+          chalk.cyan(envFile) +
+          chalk.green(' 中的 VITE_DAO3_AUTH / VITE_DAO3_UA')
+      );
+    } catch (error) {
+      console.error(
+        `${chalk.red('✖ 写入本地 env 文件失败，请手动更新：')} ${chalk.gray(
+          String(error)
+        )}`
+      );
+    }
+    return;
   }
 
-  exec(command, (error) => {
-    if (error) {
-      console.error('自动打开浏览器失败，请手动访问该链接：', targetUrl);
-      console.error(error);
-    }
+  // 2) 未指定 envFile 时，写入全局配置，方便全局 CLI 复用登录信息
+  saveGlobalConfig(NameConfig.auth, {
+    authToken: token,
+    userAgent,
   });
-}
-
-// 写入 .env
-function saveTokenToEnv(fileName: string, token: string, userAgent: string) {
-  try {
-    const envPath = path.resolve(process.cwd(), fileName);
-    let content = '';
-
-    if (fs.existsSync(envPath)) {
-      content = fs.readFileSync(envPath, 'utf8');
-    }
-
-    function upsertEnv(key: string, value: string) {
-      const line = `${key}=${value}`;
-      const reg = new RegExp(`^${key}=.*`, 'm');
-      if (reg.test(content)) {
-        content = content.replace(reg, line);
-      } else {
-        if (content && !content.endsWith('\n')) {
-          content += '\n';
-        }
-        content += `${line}\n`;
-      }
-    }
-
-    upsertEnv('VITE_DAO3_AUTH', token);
-    upsertEnv('VITE_DAO3_UA', userAgent);
-
-    fs.writeFileSync(envPath, content, 'utf8');
-    console.log(
-      `授权信息已写入 ${fileName} 中的 VITE_DAO3_AUTH / VITE_DAO3_UA`
-    );
-  } catch (error) {
-    console.error(`写入 .${fileName} 失败，请手动更新：`, error);
-  }
 }
 
 function validateAuthParams(params: ParsedUrlQuery) {
@@ -259,7 +241,7 @@ function createSuccessPage() {
 </html>`;
 }
 
-export async function createServer(fileName: string) {
+export async function createServer(envFile?: string) {
   await new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const parsedUrl = url.parse(req.url ?? '', true);
@@ -309,7 +291,7 @@ export async function createServer(fileName: string) {
 
         console.log('\n收到神岛账户授权信息：', decryptResult.data);
 
-        saveTokenToEnv(fileName, token, userAgent);
+        saveTokenToEnv(token, userAgent, envFile);
 
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(createSuccessPage());
@@ -323,12 +305,14 @@ export async function createServer(fileName: string) {
     });
 
     server.listen(PORT, () => {
-      console.log('即将打开浏览器进行登录...\n');
+      console.log(chalk.cyan('⚙ 即将打开浏览器进行登录...\n'));
       openBrowser(createLoginUrl());
     });
 
     server.on('error', (err) => {
-      console.error('本地授权服务启动失败：', err);
+      console.error(
+        `${chalk.red('✖ 本地授权服务启动失败：')} ${chalk.gray(String(err))}`
+      );
       server.close(() => reject(err));
     });
   });
