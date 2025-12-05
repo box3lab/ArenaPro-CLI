@@ -12,10 +12,10 @@ export interface GlobalConfig {
 
 export enum NameConfig {
   auth = 'auth.json',
-  map = 'ugc-map.json',
+  map = 'ugc-maps.json',
 }
 const paths = EnvPaths('arenapro-cli');
-const configDir = paths.config;
+export const configDir = paths.config;
 
 export function loadGlobalConfig(name: NameConfig): GlobalConfig {
   try {

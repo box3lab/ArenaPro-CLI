@@ -7,12 +7,18 @@
 查看当前账号的扩展地图（UGC）列表（最近 30 条）：
 
 ```bash
-apc list               # 使用 .env 作为本地凭据
-apc list --env dev     # 使用 .env.dev 作为本地凭据
-apc list --env prod    # 使用 .env.prod 作为本地凭据
+apc list                      # 使用 .env 作为本地凭据
+apc list --env dev            # 使用 .env.dev 作为本地凭据
+apc list --env prod           # 使用 .env.prod 作为本地凭据
+apc list --keyword 迷宫       # 仅显示名称中包含“迷宫”的地图
+apc list --audit-status 1     # 只看审核通过的作品
+apc list --content-status 1   # 只看已发布的作品
+apc list --ownership 0        # 只看自己创建的作品
+apc list --order-by 2         # 按发布时间排序
+apc list --order-by 3 --order-desc false  # 按创建时间正序
 ```
 
-功能包括：
+**功能：**
 
 - **从神岛接口拉取当前账号下的扩展地图列表**（最近预览过的前 30 条）
 - **名称支持在支持 OSC 8 的终端中点击**，直接打开对应编辑链接 `https://dao3.fun/edit/<Hash>`
@@ -21,34 +27,42 @@ apc list --env prod    # 使用 .env.prod 作为本地凭据
 
 > 注意：需要先通过 `apc login` 完成登录授权，`apc list` 会优先读取当前工程 `.env[.mode]` 中的 `VITE_DAO3_AUTH` / `VITE_DAO3_UA`，若本地未配置，则回退到全局配置中的登录信息。
 
+**参数：**
+
+- `-e, --env [mode]`：可选，指定使用的 env 文件后缀：
+  - 不带参数：使用 `.env`
+  - 带普通后缀：使用 `.env.<mode>`，例如 `--env dev` -> `.env.dev`
+- `-k, --keyword [kw]`：按地图名称关键字过滤列表，例如 `--keyword 迷宫`
+- `--audit-status [status]`：审核状态过滤，`0` pending、`1` approved、`2` denied
+- `--content-status [status]`：作品发布状态过滤，`0` notPublish、`1` published
+- `--order-by [field]`：排序字段，`1` updatedAt（更新时间）、`2` publishedAt（发布时间）、`3` createdAt（创建时间），默认 `1`
+- `--order-desc [flag]`：是否倒序，`true | false`，默认 `true`
+- `--ownership [owner]`：创作者身份过滤，`0` owner、`1` collaborator
+
 ### `apc set [mapid]`
 
 将指定地图信息写入当前工程的 env 文件：
 
 ```bash
-apc set 100005475             # 将100005475相关地图信息写入 .env
-apc set 100005475 --env dev   # 将100005475相关地图信息写入 .env.dev
+apc set 100005475             # 写入 .env
+apc set 100005475 --env dev   # 写入 .env.dev
 ```
 
-参数说明：
+**参数：**
 
-- **mapid**：地图 ID，来自 `apc list` 输出中的 `[ID: xxx]`
-- **--env [mode]**：可选，指定写入的 env 文件后缀：
-  - 不带参数：写入 `.env`
-  - 带普通后缀：写入 `.env.<mode>`，例如 `-env dev` -> `.env.dev`
+- `mapid`：地图 ID，来自 `apc list` 输出中的 `[ID: xxx]`
+- `-e, --env [mode]`：目标 env 文件：
+  - 不带参数：`.env`
+  - 例如 `--env dev` → `.env.dev`
 
-行为说明：
+**行为：**
 
-- 从全局地图缓存中查找对应 ID 的地图：
-  - 全局缓存由 `apc list` 调用接口后写入缓存
-  - 未找到或缓存为空时，会提示先执行 `apc list` 刷新缓存
-- 找到地图后，会在指定的 env 文件中写入 / 更新以下变量：
-  - `VITE_DAO3_MAP_ID`
+- 从全局地图缓存中查找对应 ID 的地图（由 `apc list` 写入）。
+- 找到后，在指定 env 中写入 / 更新：
+  - `VITE_DAO3_MAP_ID`（地图 ID）
   - `VITE_DAO3_PLAY_HASH`
   - `VITE_DAO3_EDIT_HASH`
   - `VITE_DAO3_MAP_NAME`（地图名称，作为元数据参考）
-
-写入完成后，可以通过 `apc resource` 使用这些配置从神岛地图中同步资源。
 
 ### `apc preview [mode]`
 
@@ -63,16 +77,19 @@ apc preview --env dev      # 使用 .env.dev 中的 Hash 打开创作页
 apc preview play --env dev # 使用 .env.dev 中的 Hash 打开游玩页
 ```
 
-说明：
+**参数：**
 
-- `apc preview` 会从指定的 `.env[.mode]` 中读取：
-  - `VITE_DAO3_MAP_ID`
-  - `VITE_DAO3_MAP_NAME`
-  - `VITE_DAO3_PLAY_HASH`
-  - `VITE_DAO3_EDIT_HASH`
-- 不带 `mode` 参数时默认打开创作链接：`https://dao3.fun/edit/<Hash>`
-- 带任意 `mode` 参数（如 `play`）时打开游玩链接：`https://dao3.fun/play/<Hash>`
-- 如果 env 中缺少上述配置，会提示先执行 `apc set <地图ID>` 绑定一张地图
+- `mode`：不填为创作页，填任意值（如 `play`）为游玩页。
+- `-e, --env [mode]`：选择使用的 env 文件后缀，规则同上。
+
+`apc preview` 会从指定的 `.env[.mode]` 中读取：
+
+- `VITE_DAO3_MAP_ID`
+- `VITE_DAO3_MAP_NAME`
+- `VITE_DAO3_PLAY_HASH`
+- `VITE_DAO3_EDIT_HASH`
+
+并打开对应的 `https://dao3.fun/edit/<Hash>` 或 `https://dao3.fun/play/<Hash>` 链接。
 
 ## NPM 包管理命令
 
@@ -86,13 +103,13 @@ apc preview play --env dev # 使用 .env.dev 中的 Hash 打开游玩页
 apc npmlist
 ```
 
-功能包括：
+**功能：**
 
-- 从 npm registry 搜索 `@dao3fun` 组织下的所有包
-- 按发布时间倒序排序，展示：包名、版本、简介、发布时间、发布者
-- 包名支持在支持 OSC 8 的终端中点击，跳转至对应 npm 包页面
+- 从 npm registry 搜索 `@dao3fun` 组织下的所有包。
+- 按发布时间倒序排序，展示：包名、版本、简介、发布时间、发布者。
+- 包名支持在支持 OSC 8 的终端中点击，跳转至对应 npm 包页面。
 
-示例：在当前工程中安装 / 卸载某个包（手动执行 npm 命令）：
+在当前工程中安装 / 卸载某个包（手动执行 npm 命令）：
 
 ```bash
 npm install <包名>            # 安装到 dependencies
@@ -100,35 +117,7 @@ npm install <包名> -D        # 安装到 devDependencies
 npm uninstall <包名>        # 卸载包
 ```
 
-### `apc build [target]`
-
-别名：`apc b`
-
-正式构建（production）：
-
-```bash
-apc build         # 同时构建 client + server（默认）
-apc build client  # 只构建 client
-apc build server  # 只构建 server
-```
-
-参数说明：
-
-- **target**：`all | client | server`，默认 `all`
-
-### `apc debug [target]`
-
-调试构建（debug），通常用于带更多调试信息的构建：
-
-```bash
-apc debug         # 同时构建 client + server（默认）
-apc debug client  # 只构建 client
-apc debug server  # 只构建 server
-```
-
-参数说明：
-
-- **target**：`all | client | server`，默认 `all`
+## 资源同步与脚本上传
 
 ### `apc resource`
 
@@ -144,21 +133,49 @@ apc resource -s assets     # 仅同步静态资源
 apc resource -s api        # 仅同步 API 定义
 ```
 
-参数说明：
+**参数：**
 
-- **--env [mode]**：可选，用于选择 `.env` 文件后缀，例如 `dev` 对应 `.env.dev`
-- **-s, --scope**：`all | api | assets`，默认 `all`
+- `-e, --env [mode]`：选择 `.env` 文件后缀，例如 `dev` 对应 `.env.dev`。
+- `-s, --scope`：`all | api | assets`，默认 `all`。
 
 在 scope 为 `assets | all` 时，会检查以下环境变量是否齐全：
 
 - `VITE_DAO3_MAP_ID`
-- `VITE_DAO3_AUTH`（局部）
-- `VITE_DAO3_UA`（局部）
+- `VITE_DAO3_AUTH`
+- `VITE_DAO3_UA`
 
-缺少时会提示先执行 `apc login` 完成授权。登录信息（Token / User-Agent）会按如下优先级读取：
+缺少时会提示先执行 `apc login` 完成授权，或在本地 env 中补全配置。
 
-- 首选当前工程的 `.env[.mode]` 中的 `VITE_DAO3_AUTH`、`VITE_DAO3_UA`
-- 若本地未配置，则回退使用全局配置中的 Token / User-Agent
+### `apc upload [target]`
+
+别名：`apc u`
+
+如果你使用的是 Vite 架构，推荐直接搭配 `vite-plugin-arenapro-script` 在构建后自动上传脚本，会比手动执行命令更方便。
+
+将 JS 脚本上传到神岛 Arena 编辑器。会从当前工程的构建输出目录中读取脚本文件并逐个上传：
+
+```bash
+apc upload                          # 依次上传 server + client 两端脚本
+apc upload server                   # 只上传 server 端脚本（默认 dist/server，也可配合 --dir）
+apc upload client                   # 只上传 client 端脚本（默认 dist/client，也可配合 --dir）
+apc upload --env dev                # 使用 .env.dev 选择凭据 / 地图配置
+apc upload server --dir dist/custom # 从自定义目录上传 server 端脚本
+```
+
+**参数：**
+
+- `target`：`server | client`，不填时依次处理 `server + client`。
+- `-e, --env [mode]`：选择 env 文件后缀。
+- `-d, --dir [dir]`：自定义上传目录（默认根据 target 使用 `dist/server` 或 `dist/client`）。
+
+**行为：**
+
+- 只上传 `.js/.cjs/.mjs` 文件，上传时统一改为 `.js` 后缀。
+- 每个目标（server/client）内部按文件顺序串行上传。
+- 任何文件上传失败或接口返回非 200，会立刻终止并退出非 0。
+- 登录信息和地图 ID 从当前工程 env 和全局配置中读取（优先本地 `VITE_DAO3_AUTH` / `VITE_DAO3_UA` / `VITE_DAO3_MAP_ID`，否则使用全局 `authToken` / `userAgent`）。
+
+## 工程创建
 
 ### `apc create <name>`
 
@@ -170,9 +187,11 @@ apc resource -s api        # 仅同步 API 定义
 apc create my-project
 ```
 
-参数说明：
+**参数：**
 
-- **name**：必填，新工程目录名
+- `name`：必填，新工程目录名。
+
+命令内部会调用随 CLI 一起发布的 `create-arenapro-vite.cjs` 脚本完成初始化。
 
 ## 登录与环境
 
@@ -188,26 +207,26 @@ apc login --env        # 仅写入当前工程的 .env（不写全局）
 apc login --env dev    # 仅写入当前工程的 .env.dev（不写全局）
 ```
 
-参数说明：
+**参数：**
 
-- **--env [mode]**：可选，改为只写入当前工程的 env 文件，不写入全局配置：
+- `-e, --env [mode]`：可选，改为只写入当前工程的 env 文件，不写入全局配置：
   - 不带参数：写入 `.env`
-  - 带普通后缀：写入 `.env.<mode>`，例如 `-env dev` -> `.env.dev`
+  - 带普通后缀：写入 `.env.<mode>`，例如 `--env dev` -> `.env.dev`
 
 ### `apc info`
 
 别名：`apc i`
 
-查看神岛登录状态（本地 + 全局）、当前工程的地图配置与运行环境：
+查看神岛登录状态（本地 + 全局）、当前工程的地图配置与运行环境，以及 CLI 运行环境信息：
 
-功能包括：
+**功能包括：**
 
-- 显示当前工作目录
+- 显示当前工作目录。
 - 显示神岛登录配置，并注明实际使用优先级：本地 env > 全局配置：
-  - 全局 Token / User-Agent 是否已配置
-  - 本地 `.env` / `.env.<mode>` 中的 Token / User-Agent 是否已配置（默认 `.env`，可通过 `--env dev` / `--env prod` 指定）
-- 显示当前地图配置（从指定的 `.env[.mode]` 中读取）：
-  - `VITE_DAO3_MAP_ID`
+  - 全局 Token / User-Agent 是否已配置。
+  - 本地 `.env` 中的 Token / User-Agent 是否已配置。
+- 显示当前地图配置（从当前工程的 `.env` 中读取）：
+  - `VITE_DAO3_MAP_ID`（地图 ID）
   - `VITE_DAO3_MAP_NAME`（地图名称）
   - `VITE_DAO3_PLAY_HASH`（游玩 Hash）
   - `VITE_DAO3_EDIT_HASH`（创作 Hash）
@@ -218,7 +237,19 @@ apc login --env dev    # 仅写入当前工程的 .env.dev（不写全局）
 - 显示 Git 仓库状态：
   - 当前分支（如果是 git 仓库）
   - 远程仓库地址 `remote.origin.url`（如果有配置）
+- 显示全局配置：
+  - 全局配置目录
+  - `auth.json` / `ugc-maps.json` 是否存在
+- 显示当前工程目录下存在的所有 `.env` / `.env.*` 文件（自动过滤 `.env.example` 等模版文件）。
+- 显示终端 / Shell 相关环境变量（`SHELL` / `COMSPEC` / `TERM`）。
+- 显示当前 `apc` 调用参数（`process.argv`）。
 
 ## TypeScript 工具
 
-> 目前 CLI 中已不再内置 `tsc` / `tsc-check` 相关子命令，如需编译或类型检查，请直接使用 `npx tsc` 或在项目脚本中调用。
+目前 CLI 中已不再内置 `tsc` / `tsc-check` 子命令，如需编译或类型检查，请直接使用：
+
+```bash
+npx tsc
+```
+
+或在项目的 `package.json` 中添加相应的脚本命令。
