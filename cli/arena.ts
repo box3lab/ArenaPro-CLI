@@ -654,8 +654,14 @@ export function registerArenaCommands(cli: cac.CAC) {
           import.meta.url
         );
 
-        // 直接在当前进程中执行 CJS 脚本，脚本内部会根据 process.argv 自行解析参数
-        await import(scriptUrl.href);
+        const originalArgv = process.argv.slice();
+        try {
+          const [nodeExec, entryScript] = originalArgv;
+          process.argv = [nodeExec, entryScript, name];
+          await import(scriptUrl.href);
+        } finally {
+          process.argv = originalArgv;
+        }
       } catch (e) {
         logError('项目创建失败，请检查上方输出信息。');
         console.error(chalk.gray(String(e)));
