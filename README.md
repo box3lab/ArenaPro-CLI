@@ -3,7 +3,7 @@
 - 提供一套基于 Vite 的神岛模板工程（具有`client/`、`server/`编辑端）
 - 提供命令行工具 `apc`，用于登录神岛、管理地图、同步资源、构建与调试
 
-在线文档：https://docs.dao3.fun/arenapro/zh/vite/guide/
+在线文档：https://docs.box3lab.com/arenapro/zh/cli/guide/
 
 ## 模板工程结构
 
