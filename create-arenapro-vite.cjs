@@ -86,10 +86,9 @@ function adjustPackageJson(targetDir, projectName) {
     if (pkg.bin) {
       delete pkg.bin;
     }
-    // 生成的项目不再作为 CLI 包发布，移除 dependencies 字段
-    if (pkg.dependencies) {
-      delete pkg.dependencies;
-    }
+    pkg.dependencies = {
+      i18next: '^25.7.1',
+    };
     if (pkg.keywords) {
       delete pkg.keywords;
     }

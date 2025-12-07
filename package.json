@@ -1,6 +1,6 @@
 {
   "name": "@box3lab/arenapro-cli",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "type": "module",
   "bin": {
     "create-arena-vite-project": "./create-arenapro-vite.cjs",
@@ -35,10 +35,8 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@types/node": "^24.10.1",
     "eslint": "^9.39.1",
     "husky": "^9.1.7",
-    "i18next": "^25.7.1",
     "prettier": "^3.7.4",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.48.1",
@@ -54,6 +52,7 @@
     "chalk": "^5.6.2",
     "env-paths": "^3.0.0",
     "form-data": "^4.0.5",
-    "node-rsa": "^1.1.1"
+    "node-rsa": "^1.1.1",
+    "i18next": "^25.7.1"
   }
 }

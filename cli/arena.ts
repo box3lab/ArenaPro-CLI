@@ -730,7 +730,7 @@ export function registerArenaCommands(cli: cac.CAC) {
         runCmdCapture('npm', ['-v']),
         runCmdCapture('git', ['--version']),
         runCmdCapture('git', ['rev-parse', '--abbrev-ref', 'HEAD']),
-        runCmdCapture('git', ['config', '--get', 'remote.origin.url']),
+        runCmdCapture('git', ['remote', '-v']),
       ]);
 
       console.log('  Node.js =', chalk.green(nodeVersion.replace(/^v/, 'v')));
@@ -752,7 +752,7 @@ export function registerArenaCommands(cli: cac.CAC) {
       );
       console.log(
         '  远程仓库   =',
-        gitRemote ? chalk.gray(gitRemote) : chalk.dim('(未配置远程仓库)')
+        gitRemote ? `\n${chalk.gray(gitRemote)}` : chalk.dim('(未配置远程仓库)')
       );
 
       // 全局配置目录与缓存文件

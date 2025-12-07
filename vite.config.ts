@@ -88,8 +88,10 @@ export default defineConfig(({ mode }) => {
       target: isClient ? 'esnext' : 'node16',
       rollupOptions: {
         input: inputEntries,
+        preserveEntrySignatures: 'strict',
         external: [],
         output: {
+          format: isClient ? 'esm' : 'commonjs',
           entryFileNames: `[name].${buildTarget}.js`,
           chunkFileNames: `[name].${buildTarget}.chunk.js`,
         },
