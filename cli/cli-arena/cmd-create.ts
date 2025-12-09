@@ -19,7 +19,7 @@ export function registerCreateCommand(cli: CAC) {
 
       try {
         const scriptUrl = new URL(
-          '../../create-arenapro-vite.cjs',
+          '../../../create-arenapro-vite.cjs',
           import.meta.url
         );
 
