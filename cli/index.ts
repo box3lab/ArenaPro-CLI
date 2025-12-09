@@ -11,7 +11,7 @@ registerNpmCommands(cli);
 registerArenaCommands(cli);
 
 cli.help();
-cli.version('0.1.0');
+cli.version('0.1.2');
 
 // 如果没有传入任何子命令或参数，默认展示帮助信息
 if (process.argv.length <= 2) {

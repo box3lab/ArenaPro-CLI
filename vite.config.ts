@@ -91,7 +91,7 @@ export default defineConfig(({ mode }) => {
         preserveEntrySignatures: 'strict',
         external: [],
         output: {
-          format: isClient ? 'esm' : 'commonjs',
+          format: isClient ? 'esm' : 'cjs',
           entryFileNames: `[name].${buildTarget}.js`,
           chunkFileNames: `[name].${buildTarget}.chunk.js`,
         },
