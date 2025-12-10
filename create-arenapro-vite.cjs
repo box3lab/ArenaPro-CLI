@@ -87,7 +87,7 @@ function adjustPackageJson(targetDir, projectName) {
       delete pkg.bin;
     }
     pkg.dependencies = {
-      i18next: '^25.7.1',
+      i18next: '^25.7.2',
     };
     if (pkg.keywords) {
       delete pkg.keywords;
@@ -150,8 +150,6 @@ function main() {
   const projectName = args[0];
   if (!projectName) {
     console.error('\n[创建中止] 未指定项目目录名称。');
-    console.error('用法示例：');
-    console.error('  npx create-arena-vite-project my-app');
     process.exit(1);
   }
   const cwd = process.cwd();
