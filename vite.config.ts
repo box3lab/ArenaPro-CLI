@@ -1,11 +1,10 @@
 import type { PluginOption } from 'vite';
 import { defineConfig, loadEnv } from 'vite';
-import path, { dirname } from 'path';
+import path from 'path';
 import dao3cfg from './dao3.config';
 import { ArenaUpdateScript } from 'vite-plugin-arenapro-script';
 import checker from 'vite-plugin-checker';
-
-const __dirname = dirname(__filename);
+import tsconfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd());
@@ -67,20 +66,15 @@ export default defineConfig(({ mode }) => {
     );
   }
 
+  plugins.push(
+    tsconfigPaths({
+      root: srcRoot,
+    })
+  );
+
   return {
     plugins,
-    resolve: {
-      // 常用路径别名，方便在 client/server 里互相复用代码
-      alias: {
-        '@src': path.resolve(__dirname, srcRoot, 'src'),
-        '@shares': path.resolve(__dirname, 'shares'),
-        '@server': path.resolve(__dirname, 'server'),
-        '@client': path.resolve(__dirname, 'client'),
-        '@root': path.resolve(__dirname, '.'),
-      },
-    },
     build: {
-      // 根据当前目标（client/server）输出到不同目录
       outDir,
       emptyOutDir: true,
       minify: mode === 'debug' || mode === 'development' ? false : 'esbuild',
