@@ -1,6 +1,7 @@
 {
   "recommendations": [
-    "box3lab.box3arenapro",
+    "box3lab.box3arenaprocolorprovider",
+    "box3lab.box3arenaprodataspace",
     "esbenp.prettier-vscode",
     "dbaeumer.vscode-eslint",
     "eamodio.gitlens",
