@@ -1,7 +1,7 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "baseUrl": ".",
+    "jsx": "react",
     "paths": {
       "@src/*": ["./src/*"],
       "@shares/*": ["../shares/*"],
