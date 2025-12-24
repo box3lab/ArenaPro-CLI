@@ -136,8 +136,6 @@ const ignoresArr = [
   '**/types/**',
   '**/.vscode/**',
   '**/.husky/**',
-  'dao3.config.json',
-  '**/vite.config.js',
   '**/tsconfig.json',
 ];
 

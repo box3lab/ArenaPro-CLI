@@ -242,66 +242,68 @@ function createSuccessPage() {
 
 export async function createServer(envFile?: string) {
   await new Promise((resolve, reject) => {
-    const server = http.createServer((req, res) => {
-      const parsedUrl = url.parse(req.url ?? '', true);
-      const { pathname, query } = parsedUrl;
+    const server = http.createServer(
+      (req: http.IncomingMessage, res: http.ServerResponse) => {
+        const parsedUrl = url.parse(req.url ?? '', true);
+        const { pathname, query } = parsedUrl;
 
-      if (pathname === '/auth/callback') {
-        const params = query as ParsedUrlQuery;
+        if (pathname === '/auth/callback') {
+          const params = query as ParsedUrlQuery;
 
-        const validation = validateAuthParams(params);
-        if (!validation.isValid) {
-          res.writeHead(400, {
-            'Content-Type': 'text/html; charset=utf-8',
-          });
-          res.end(createErrorPage(validation.errorMessage || '授权失败'));
+          const validation = validateAuthParams(params);
+          if (!validation.isValid) {
+            res.writeHead(400, {
+              'Content-Type': 'text/html; charset=utf-8',
+            });
+            res.end(createErrorPage(validation.errorMessage || '授权失败'));
+            server.close();
+            process.exit();
+            return;
+          }
+
+          const accessTokenRaw = params.access_token;
+          const accessToken = Array.isArray(accessTokenRaw)
+            ? accessTokenRaw[0]
+            : accessTokenRaw;
+
+          if (!accessToken) {
+            res.writeHead(400, {
+              'Content-Type': 'text/html; charset=utf-8',
+            });
+            res.end(createErrorPage('缺失 access_token'));
+            server.close();
+            process.exit();
+            return;
+          }
+
+          const decryptResult = decryptAccessToken(accessToken);
+          if (!decryptResult.success) {
+            res.writeHead(400, {
+              'Content-Type': 'text/html; charset=utf-8',
+            });
+            res.end(createErrorPage(decryptResult.errorMessage));
+            server.close();
+            process.exit();
+            return;
+          }
+
+          const { token, userAgent } = decryptResult.data;
+
+          console.log('\n收到神岛账户授权信息：', decryptResult.data);
+
+          saveTokenToEnv(token, userAgent, envFile);
+
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end(createSuccessPage());
+
           server.close();
           process.exit();
-          return;
         }
 
-        const accessTokenRaw = params.access_token;
-        const accessToken = Array.isArray(accessTokenRaw)
-          ? accessTokenRaw[0]
-          : accessTokenRaw;
-
-        if (!accessToken) {
-          res.writeHead(400, {
-            'Content-Type': 'text/html; charset=utf-8',
-          });
-          res.end(createErrorPage('缺失 access_token'));
-          server.close();
-          process.exit();
-          return;
-        }
-
-        const decryptResult = decryptAccessToken(accessToken);
-        if (!decryptResult.success) {
-          res.writeHead(400, {
-            'Content-Type': 'text/html; charset=utf-8',
-          });
-          res.end(createErrorPage(decryptResult.errorMessage));
-          server.close();
-          process.exit();
-          return;
-        }
-
-        const { token, userAgent } = decryptResult.data;
-
-        console.log('\n收到神岛账户授权信息：', decryptResult.data);
-
-        saveTokenToEnv(token, userAgent, envFile);
-
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(createSuccessPage());
-
-        server.close();
-        process.exit();
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('授权回调服务已启动，请通过登录页进行授权。');
       }
-
-      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('授权回调服务已启动，请通过登录页进行授权。');
-    });
+    );
 
     server.listen(PORT, () => {
       console.log(chalk.cyan('⚙ 即将打开浏览器进行登录...\n'));
