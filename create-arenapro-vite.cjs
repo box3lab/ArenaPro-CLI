@@ -155,15 +155,15 @@ function main() {
   const cwd = process.cwd();
   const targetDir = path.resolve(cwd, projectName);
 
-  if (fs.existsSync(targetDir)) {
-    console.error('\n[创建失败] 目标目录已存在');
-    console.error(`- 目录名称：${projectName}`);
-    console.error(`- 目录路径：${targetDir}`);
-    console.error('\n请尝试：');
-    console.error('1. 更换一个项目名称重新执行命令；');
-    console.error('2. 或者先删除/备份该目录后再重新创建。\n');
-    process.exit(1);
-  }
+  // if (fs.existsSync(targetDir)) {
+  //   console.error('\n[创建失败] 目标目录已存在');
+  //   console.error(`- 目录名称：${projectName}`);
+  //   console.error(`- 目录路径：${targetDir}`);
+  //   console.error('\n请尝试：');
+  //   console.error('1. 更换一个项目名称重新执行命令；');
+  //   console.error('2. 或者先删除/备份该目录后再重新创建。\n');
+  //   process.exit(1);
+  // }
 
   CURRENT_TARGET_DIR = targetDir;
 

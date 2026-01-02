@@ -10,7 +10,7 @@ import { NameConfig, saveGlobalConfig } from './env.js';
 import chalk from 'chalk';
 
 // 本地回调端口
-const PORT = 25315;
+const PORT = 25320;
 
 // 登录回调地址
 const redirectUrl = `http://localhost:${PORT}/auth/callback`;
