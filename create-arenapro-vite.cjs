@@ -25,6 +25,13 @@ const INTERNAL_IGNORE = new Set([
 // 当前一次执行时的目标目录，用于避免把历史生成结果再次当作模板复制
 let CURRENT_TARGET_DIR = '';
 
+// 校验 npm 包名是否符合规范
+function isValidPackageName(name) {
+  const pkgNamePattern =
+    /^(?:(?:@(?:[a-z0-9-*~][a-z0-9-*._~]*)?\/[a-z0-9-._~])|[a-z0-9-~])[a-z0-9-._~]*$/;
+  return pkgNamePattern.test(name);
+}
+
 function resolveTemplateRoot() {
   // 当前包根目录即模板根目录
   return path.resolve(__dirname);
@@ -87,7 +94,7 @@ function adjustPackageJson(targetDir, projectName) {
       delete pkg.bin;
     }
     pkg.dependencies = {
-      i18next: '^25.7.2',
+      i18next: '^25.8.0',
     };
     if (pkg.keywords) {
       delete pkg.keywords;
@@ -149,7 +156,7 @@ function main() {
   const args = process.argv.slice(2);
   const projectName = args[0];
   if (!projectName) {
-    console.error('\n[创建中止] 未指定项目目录名称。');
+    console.error('\n[创建中止] 未指定项目目录。');
     process.exit(1);
   }
   const cwd = process.cwd();
@@ -167,16 +174,20 @@ function main() {
 
   CURRENT_TARGET_DIR = targetDir;
 
+  // 对 package.json 中的 name 字段做校验，不合规时回退为 my-arena-project
+  const packageName = isValidPackageName(projectName)
+    ? projectName
+    : 'my-arena-project';
   console.log('\n==========================================');
   console.log('  ArenaPro Vite 项目创建向导');
   console.log('==========================================');
-  console.log(`项目名称：${projectName}`);
+  console.log(`项目名称：${packageName}`);
   console.log(`目标目录：${targetDir}`);
   console.log('------------------------------------------');
 
   const templateRoot = resolveTemplateRoot();
   copyDirRecursive(templateRoot, targetDir);
-  adjustPackageJson(targetDir, projectName);
+  adjustPackageJson(targetDir, packageName);
   writeGitignore(targetDir);
 
   console.log('\n项目文件已生成并完成基础配置。');
